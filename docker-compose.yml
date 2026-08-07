@@ -12,6 +12,7 @@ services:
 
     environment:
       DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/mystogan_erp
+      RELOAD: "true"
 
     depends_on:
       postgres:
