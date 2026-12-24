@@ -134,5 +134,6 @@ class RoleChecker:
         return user_payload
 
 
-# Mesmos perfis que veem Pedidos e Parceiros no menu do frontend
+# Mesmos perfis que veem Pedidos, Parceiros e Financeiro no menu do frontend
 require_commercial = RoleChecker([UserRole.ADMIN, UserRole.MANAGER, UserRole.STOCK])
+require_finance = RoleChecker([UserRole.ADMIN, UserRole.MANAGER])

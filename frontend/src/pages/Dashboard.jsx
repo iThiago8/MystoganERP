@@ -28,6 +28,7 @@ export default function Dashboard() {
   const { hasAnyRole } = useAuth();
   const canViewStock = hasAnyRole(["admin", "stock"]);
   const canViewHR = hasAnyRole(["admin", "hr"]);
+  const canViewFinance = hasAnyRole(["admin", "manager"]);
 
   const [transactions, setTransactions] = useState([]);
   const [productsCount, setProductsCount] = useState(null);
@@ -41,14 +42,16 @@ export default function Dashboard() {
   const [loadingHR, setLoadingHR] = useState(false);
 
   useEffect(() => {
-    api
-      .get("/transactions/")
-      .then((response) => {
-        setTransactions(response.data);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
+    if (canViewFinance) {
+      api
+        .get("/transactions/")
+        .then((response) => {
+          setTransactions(response.data);
+        })
+        .catch((error) => {
+          console.error(error);
+        });
+    }
 
     if (canViewStock) {
       setLoadingStock(true);
@@ -92,7 +95,7 @@ export default function Dashboard() {
           setLoadingHR(false);
         });
     }
-  }, [canViewStock, canViewHR]);
+  }, [canViewStock, canViewHR, canViewFinance]);
 
   const receitas = transactions
     .filter((t) => t.transaction_type === "INCOME")
@@ -270,18 +273,24 @@ export default function Dashboard() {
         </p>
 
         <div className={styles.actions}>
-          <Button variant="ghost" icon={FiDownload} onClick={handleExport}>
-            Exportar
-          </Button>
+          {canViewFinance && (
+            <Button variant="ghost" icon={FiDownload} onClick={handleExport}>
+              Exportar
+            </Button>
+          )}
         </div>
       </div>
 
-      <h2 className={styles.sectionTitle}>Resumo Financeiro</h2>
-      <div className={styles.statsGrid}>
-        {stats.map((s) => (
-          <StatCard key={s.label} {...s} />
-        ))}
-      </div>
+      {canViewFinance && (
+        <>
+          <h2 className={styles.sectionTitle}>Resumo Financeiro</h2>
+          <div className={styles.statsGrid}>
+            {stats.map((s) => (
+              <StatCard key={s.label} {...s} />
+            ))}
+          </div>
+        </>
+      )}
 
       {canViewStock && (
         <>
@@ -332,49 +341,51 @@ export default function Dashboard() {
         </>
       )}
 
-      <div className={styles.grid}>
-        <Card
-          title="Visão geral"
-          subtitle="Últimos 7 dias"
-          className={styles.chartCard}
-        >
-          <div className={styles.chart}>
-            {chartData.map((v, i) => (
-              <div key={i} className={styles.barWrap}>
-                <div
-                  className={styles.bar}
-                  style={{ height: `${v}%` }}
-                />
-                <span className={styles.barLabel}>{chartLabels[i]}</span>
-              </div>
-            ))}
-          </div>
-        </Card>
+      {canViewFinance && (
+        <div className={styles.grid}>
+          <Card
+            title="Visão geral"
+            subtitle="Últimos 7 dias"
+            className={styles.chartCard}
+          >
+            <div className={styles.chart}>
+              {chartData.map((v, i) => (
+                <div key={i} className={styles.barWrap}>
+                  <div
+                    className={styles.bar}
+                    style={{ height: `${v}%` }}
+                  />
+                  <span className={styles.barLabel}>{chartLabels[i]}</span>
+                </div>
+              ))}
+            </div>
+          </Card>
 
-        <Card
-          title="Atividade recente"
-          subtitle="Últimas movimentações financeiras"
-        >
-          <ul className={styles.activityList}>
-            {transactions.slice(0, 5).map((transaction) => (
-              <li
-                key={transaction.id}
-                className={styles.activityItem}
-              >
-                <Badge tone="gold">•</Badge>
+          <Card
+            title="Atividade recente"
+            subtitle="Últimas movimentações financeiras"
+          >
+            <ul className={styles.activityList}>
+              {transactions.slice(0, 5).map((transaction) => (
+                <li
+                  key={transaction.id}
+                  className={styles.activityItem}
+                >
+                  <Badge tone="gold">•</Badge>
 
-                <span className={styles.activityLabel}>
-                  {transaction.description}
-                </span>
+                  <span className={styles.activityLabel}>
+                    {transaction.description}
+                  </span>
 
-                <span className={styles.activityTime}>
-                  {transaction.transaction_date}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
+                  <span className={styles.activityTime}>
+                    {transaction.transaction_date}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }

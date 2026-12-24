@@ -72,7 +72,7 @@ Para pausar, use `docker compose stop`. O `docker compose down` remove os contai
 docker compose exec app python -m pytest
 ```
 
-Os testes conferem que toda rota da API exige login, menos a de status e a de login. Eles usam um banco temporário próprio.
+Os testes conferem que toda rota da API exige login, menos a de status e a de login, e que cada perfil só acessa o comercial, o estoque e o financeiro quando pode. Eles usam um banco temporário próprio.
 
 ## Organização do código
 
