@@ -1,11 +1,12 @@
 from typing import List
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
+from Config.dependencies import require_commercial
 from Data.connection import get_db
 from DTOs.partner_dto import PartnerCreate, PartnerResponse, PartnerUpdate
 from Services.partner_service import PartnerService
 
-router = APIRouter(prefix="/partners", tags=["Parceiros"])
+router = APIRouter(prefix="/partners", tags=["Parceiros"], dependencies=[Depends(require_commercial)])
 
 
 def get_service(db: Session = Depends(get_db)) -> PartnerService:

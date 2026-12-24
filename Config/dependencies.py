@@ -132,3 +132,7 @@ class RoleChecker:
                 detail="Operação não permitida. Privilégios insuficientes."
             )
         return user_payload
+
+
+# Mesmos perfis que veem Pedidos e Parceiros no menu do frontend
+require_commercial = RoleChecker([UserRole.ADMIN, UserRole.MANAGER, UserRole.STOCK])
