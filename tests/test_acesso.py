@@ -29,9 +29,23 @@ def test_rota_exige_login(metodo, caminho):
     assert client.request(metodo, url, json={}).status_code == 401
 
 
-@pytest.mark.parametrize("url", ["/orders/", "/partners/"])
+COMERCIAL = {UserRole.ADMIN, UserRole.MANAGER, UserRole.STOCK}
+FINANCEIRO = {UserRole.ADMIN, UserRole.MANAGER}
+ESTOQUE = {UserRole.ADMIN, UserRole.STOCK}
+
+
+# O corpo vazio dá 422, que só aparece para quem passou pela permissão.
 @pytest.mark.parametrize("papel", list(UserRole))
-def test_comercial_so_para_quem_ve_a_tela(url, papel):
-    liberado = papel in (UserRole.ADMIN, UserRole.MANAGER, UserRole.STOCK)
-    resposta = client.get(url, headers=cabecalho(papel))
-    assert resposta.status_code == (200 if liberado else 403)
+@pytest.mark.parametrize("metodo,url,liberados,resposta", [
+    ("GET", "/orders/", COMERCIAL, 200),
+    ("GET", "/partners/", COMERCIAL, 200),
+    ("GET", "/products/", COMERCIAL, 200),  # a tela de Pedidos lista os produtos
+    ("POST", "/products/", ESTOQUE, 422),
+    ("GET", "/transactions/", FINANCEIRO, 200),
+    ("POST", "/transactions/", FINANCEIRO, 422),
+    ("PUT", "/transactions/999", FINANCEIRO, 422),
+    ("DELETE", "/transactions/999", FINANCEIRO, 204),
+])
+def test_perfil_acessa_so_o_que_pode(metodo, url, liberados, resposta, papel):
+    obtida = client.request(metodo, url, json={}, headers=cabecalho(papel))
+    assert obtida.status_code == (resposta if papel in liberados else 403)

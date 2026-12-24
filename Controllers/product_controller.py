@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, status
 from Services.product_service import ProductService
 from DTOs.product_dto import ProductCreate, ProductUpdate, ProductResponse
 from DTOs.auth_dto import TokenPayload
-from Config.dependencies import get_product_service, require_stock
+from Config.dependencies import get_product_service, require_commercial, require_stock
 
 router = APIRouter(prefix="/products", tags=["Estoque - Produtos"])
 
@@ -10,7 +10,7 @@ router = APIRouter(prefix="/products", tags=["Estoque - Produtos"])
 @router.get("/", response_model=list[ProductResponse])
 def list_products(
     service: ProductService = Depends(get_product_service),
-    _: TokenPayload = Depends(require_stock)
+    _: TokenPayload = Depends(require_commercial)  # a tela de Pedidos usa esta lista
 ):
     return service.get_all()
 
